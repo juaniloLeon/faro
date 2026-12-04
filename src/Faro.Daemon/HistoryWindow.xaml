@@ -1,0 +1,21 @@
+<Window x:Class="Faro.Daemon.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Faro · historial" Icon="faro.ico" Width="540" Height="680" Background="#141619"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="20,16,20,10">
+            <StackPanel>
+                <TextBlock x:Name="HeaderText" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextMain}"/>
+                <TextBlock x:Name="Summary" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="FilterBtn" Style="{StaticResource FlatButton}" Margin="0,0,6,0"/>
+                <Button x:Name="ClearBtn" Content="Vaciar" Style="{StaticResource FlatButton}"/>
+            </StackPanel>
+        </Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="List" Margin="20,0,20,20"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

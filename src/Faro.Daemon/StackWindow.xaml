@@ -1,0 +1,18 @@
+<Window x:Class="Faro.Daemon.StackWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Faro" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+    <DockPanel VerticalAlignment="Bottom">
+        <!-- Pastilla discreta: verdes que se cerraron solos desde la última vez que abriste el historial -->
+        <Border x:Name="Pill" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,0,16,16"
+                Background="#E61B1D21" BorderBrush="#403FB950" BorderThickness="1" CornerRadius="11"
+                Padding="10,3,10,4" Cursor="Hand" Visibility="Collapsed" ToolTip="Abrir historial (Ctrl+Alt+F)">
+            <TextBlock x:Name="PillText" FontSize="11" Foreground="#8B9098"/>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <StackPanel x:Name="Stack" Margin="16,6,16,10"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
