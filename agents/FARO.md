@@ -2,7 +2,7 @@
 
 Faro es la forma de hablar con el usuario cuando **no está mirando esta ventana**, y de recibir
 **claves que no deben pasar por el chat**. Funciona igual con cualquier agente: todo va a través
-del comando `faro` (si no está en el PATH: `"$LOCALAPPDATA/faro/bin/faro.exe"`).
+del comando `faro` (si no está en el PATH: en Windows `"$LOCALAPPDATA/faro/bin/faro.exe"`; en macOS `"$HOME/Library/Application Support/faro/bin/faro"`).
 
 El usuario aprovecha las tareas largas para trabajar en otras ventanas. Un aviso bien puesto le
 ahorra estar vigilando; uno de más es ruido. Escribe en español, como le hablarías a un compañero.

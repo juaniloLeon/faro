@@ -48,3 +48,19 @@ Todo pasa por `faro.exe`, así que cualquier agente que ejecute comandos sirve:
 ## Datos
 
 `%LOCALAPPDATA%\faro\`: `history.jsonl`, `secrets\` (cifrados, por usuario), `state\`, `faro.log`.
+
+## macOS
+
+Misma interfaz de comandos (`faro notify`, `faro secret ...`, `faro hook ...`) y misma skill. El código está en `mac/`:
+AppKit + SwiftUI, con paneles no activables y el icono de la barra de menús.
+
+```bash
+cd mac && ./install.sh                  # compila, instala en ~/Library/Application Support/faro, crea FaroDaemon.app
+./install.sh --agents none              # sin integrar Claude Code
+./install.sh --uninstall
+```
+
+- Atajo del historial: ⌃⌥F. Los secretos se guardan en el Llavero de macOS, bajo un servicio propio de Faro.
+- Primera vez: macOS pedirá permiso para que `faro` lea el Llavero; elige «Permitir siempre».
+- Para ver los títulos de las ventanas de origen (y elegir la ventana exacta), concede
+  «Grabación de pantalla» a la app de terminal. Sin ese permiso, Faro trae la aplicación al frente.
