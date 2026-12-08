@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -63,8 +64,13 @@ public static class PipeClient
 
     public static FaroResponse Send(FaroRequest req, int connectTimeoutMs = 1500, int responseTimeoutMs = 10000)
     {
-        using var pipe = new NamedPipeClientStream(".", FaroPaths.PipeName, PipeDirection.InOut, PipeOptions.CurrentUserOnly);
+        // Sin PipeOptions.CurrentUserOnly: compara con el propietario por defecto del token, que en un proceso
+        // elevado es BUILTIN\Administrators. Comprobamos nosotros que el pipe pertenece a nuestro SID de usuario.
+        using var pipe = new NamedPipeClientStream(".", FaroPaths.PipeName, PipeDirection.InOut, PipeOptions.None);
         pipe.Connect(connectTimeoutMs);
+        var owner = pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier));
+        if (owner is null || !owner.Equals(WindowsIdentity.GetCurrent().User))
+            throw new UnauthorizedAccessException($"el pipe {FaroPaths.PipeName} no pertenece al usuario actual");
         using var w = new StreamWriter(pipe, Utf8, 4096, leaveOpen: true) { AutoFlush = true };
         using var r = new StreamReader(pipe, Utf8, false, 4096, leaveOpen: true);
         w.WriteLine(JsonSerializer.Serialize(req, FaroJson.Opts));

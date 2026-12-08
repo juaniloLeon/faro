@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.IO.Pipes;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -13,6 +15,21 @@ sealed class PipeServer(Func<FaroRequest, Task<FaroResponse>> handler)
 {
     static readonly UTF8Encoding Utf8 = new(false);
 
+    /// <summary>Propietario y único acceso: el SID del usuario (igual elevado o no). Sin acceso por red.</summary>
+    static readonly PipeSecurity Security = BuildSecurity();
+
+    static PipeSecurity BuildSecurity()
+    {
+        var user = WindowsIdentity.GetCurrent().User!;
+        var s = new PipeSecurity();
+        s.SetOwner(user);
+        s.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        s.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null),
+            PipeAccessRights.FullControl, AccessControlType.Deny));
+        s.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
+        return s;
+    }
+
     public void Start() => Task.Run(Loop);
 
     async Task Loop()
@@ -22,9 +39,11 @@ sealed class PipeServer(Func<FaroRequest, Task<FaroResponse>> handler)
             NamedPipeServerStream pipe;
             try
             {
-                pipe = new NamedPipeServerStream(FaroPaths.PipeName, PipeDirection.InOut,
+                // No usamos PipeOptions.CurrentUserOnly: el propietario por defecto de un proceso elevado es
+                // BUILTIN\Administrators, y eso impedía conectar entre procesos elevados y no elevados.
+                pipe = NamedPipeServerStreamAcl.Create(FaroPaths.PipeName, PipeDirection.InOut,
                     NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                    PipeOptions.Asynchronous, 0, 0, Security);
                 await pipe.WaitForConnectionAsync();
             }
             catch (Exception e)
